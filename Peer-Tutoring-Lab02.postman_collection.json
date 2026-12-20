@@ -1,0 +1,644 @@
+{
+  "info": {
+    "name": "Peer Tutoring Exchange Lab 02",
+    "description": "Run in order with a clean local database. IDs are captured automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "ownerId",
+      "value": ""
+    },
+    {
+      "key": "offerId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create tutor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/profiles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.test\",\n  \"bio\": \"Teaches Java to beginners\",\n  \"tags\": [\n    \"java\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set('ownerId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List tutors",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows[0].id).to.eql(owner);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read tutor",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/{{ownerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(body.email).to.eql('asha@example.test');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search tutor tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search?tag=JAVA"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows[0].tags).to.include('java');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty tutor search",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/search?tag=jav"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Empty array', function () { pm.expect(pm.response.json()).to.eql([]); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duplicate tutor email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/profiles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"ASHA@example.test\",\n  \"bio\": \"Teaches Java to beginners\",\n  \"tags\": [\n    \"java\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create offer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/listings",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Java collections practice\",\n  \"description\": \"Beginner exercises on lists and maps\",\n  \"tags\": [\n    \"collections\"\n  ],\n  \"ownerId\": {{ownerId}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set('offerId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List offers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows[0].id).to.eql(offer);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read offer",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/{{offerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(body.ownerId).to.eql(owner);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search offer tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search?tag=COLLECTIONS"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows[0].tags).to.include('collections');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty offer search",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search?tag=collection"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Empty array', function () { pm.expect(pm.response.json()).to.eql([]); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find by owner",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/{{ownerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(rows[0]).to.include({id: offer, ownerId: owner});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patch tutor bio",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{ownerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bio\": \"Teaches core Java\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Name preserved', function () { pm.expect(pm.response.json().name).to.eql('Asha Rao'); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(body).to.include({id: owner, name: 'Asha Rao', bio: 'Teaches core Java'});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace tutor",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/profiles/{{ownerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"asha@example.test\",\n  \"bio\": \"Teaches programming\",\n  \"tags\": [\n    \"programming\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(body).to.include({id: owner, bio: 'Teaches programming'});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patch offer title",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{offerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Java list and map lab\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Description preserved', function () { pm.expect(pm.response.json().description).to.eql('Beginner exercises on lists and maps'); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(body).to.include({id: offer, ownerId: owner, description: 'Beginner exercises on lists and maps'});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace offer",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/listings/{{offerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Java collections practice\",\n  \"description\": \"Intermediate exercises\",\n  \"tags\": [\n    \"java\"\n  ],\n  \"ownerId\": {{ownerId}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check returned data', function () {",
+              "    const body = pm.response.json();",
+              "    const rows = body.content ?? body;",
+              "    const owner = Number(pm.collectionVariables.get('ownerId'));",
+              "    const offer = Number(pm.collectionVariables.get('offerId'));",
+              "    pm.expect(body).to.include({id: offer, ownerId: owner, description: 'Intermediate exercises'});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Explicit null rejected",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{ownerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bio\": null\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid tutor",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/profiles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Rao\",\n  \"email\": \"invalid\",\n  \"bio\": \"Teaches Java to beginners\",\n  \"tags\": [\n    \"java\"\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incomplete replacement",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/listings/{{offerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Incomplete\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing owner lookup",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing owner on creation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/listings",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Java collections practice\",\n  \"description\": \"Beginner exercises on lists and maps\",\n  \"tags\": [\n    \"collections\"\n  ],\n  \"ownerId\": 999999\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing profile",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing listing",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
