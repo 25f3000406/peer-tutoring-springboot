@@ -5,11 +5,10 @@ import edu.sst.peertutoringexchange.entity.TutorProfile;
 import edu.sst.peertutoringexchange.entity.TutoringOffer;
 import edu.sst.peertutoringexchange.repository.TutorProfileRepository;
 import edu.sst.peertutoringexchange.repository.TutoringOfferRepository;
-import org.springframework.http.HttpStatus;
+import edu.sst.peertutoringexchange.exception.*;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-import java.util.List;
 
 @Service
 @Transactional
@@ -25,15 +24,15 @@ public class TutoringOfferService {
     public TutoringOfferResponse create(TutoringOfferCreateRequest request) {
         TutorProfile owner = requireOwner(request.ownerId());
         TutoringOffer offer = new TutoringOffer(
-                InputRules.text(request.title(), "title", 120),
-                InputRules.text(request.description(), "description", 2000),
+                InputRules.text(request.title(), "title", 2, 100),
+                InputRules.text(request.description(), "description", 5, 1000),
                 owner, InputRules.tags(request.tags()));
         return response(repository.save(offer));
     }
 
     @Transactional(readOnly = true)
-    public List<TutoringOfferResponse> findAll() {
-        return repository.findAll().stream().map(this::response).toList();
+    public TutoringOfferPageResponse findAll(int page, int size) {
+        return toPage(InputRules.fetchPage(page, size, repository::findAll));
     }
 
     @Transactional(readOnly = true)
@@ -44,8 +43,8 @@ public class TutoringOfferService {
     public TutoringOfferResponse replace(Long id, TutoringOfferReplaceRequest request) {
         TutoringOffer offer = requireOffer(id);
         TutorProfile owner = requireOwner(request.ownerId());
-        offer.setTitle(InputRules.text(request.title(), "title", 120));
-        offer.setDescription(InputRules.text(request.description(), "description", 2000));
+        offer.setTitle(InputRules.text(request.title(), "title", 2, 100));
+        offer.setDescription(InputRules.text(request.description(), "description", 5, 1000));
         offer.setTags(InputRules.tags(request.tags()));
         offer.setOwner(owner);
         return response(repository.save(offer));
@@ -53,34 +52,42 @@ public class TutoringOfferService {
 
     public TutoringOfferResponse patch(Long id, TutoringOfferPatchRequest request) {
         TutoringOffer offer = requireOffer(id);
-        if (request.title != null) offer.setTitle(InputRules.text(request.title, "title", 120));
-        if (request.description != null) offer.setDescription(InputRules.text(request.description, "description", 2000));
+        if (request.title != null) offer.setTitle(InputRules.text(request.title, "title", 2, 100));
+        if (request.description != null) offer.setDescription(InputRules.text(request.description, "description", 5, 1000));
         if (request.tags != null) offer.setTags(InputRules.tags(request.tags));
         if (request.ownerId != null) offer.setOwner(requireOwner(request.ownerId));
         return response(repository.save(offer));
     }
 
     @Transactional(readOnly = true)
-    public List<TutoringOfferResponse> searchByTag(String tag) {
-        return repository.findDistinctByTag(InputRules.searchTag(tag)).stream().map(this::response).toList();
+    public TutoringOfferPageResponse searchByTag(String tag, int page, int size) {
+        String searchTag = InputRules.searchTag(tag);
+        return toPage(InputRules.fetchPage(page, size, paging -> repository.findDistinctByTag(searchTag, paging)));
     }
 
     @Transactional(readOnly = true)
-    public List<TutoringOfferResponse> findByOwnerId(Long ownerId) {
+    public TutoringOfferPageResponse findByOwnerId(Long ownerId, int page, int size) {
         requireOwner(ownerId);
-        return repository.findByOwner_Id(ownerId).stream().map(this::response).toList();
+        return toPage(InputRules.fetchPage(page, size, paging -> repository.findByOwner_Id(ownerId, paging)));
     }
 
     private TutoringOffer requireOffer(Long id) {
         InputRules.requireId(id);
         return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Tutoring offer not found"));
+                new TutoringOfferNotFoundException(id));
     }
 
     private TutorProfile requireOwner(Long ownerId) {
         InputRules.requireId(ownerId);
         return profileRepository.findById(ownerId).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Tutor profile not found"));
+                new TutorProfileNotFoundException(ownerId));
+    }
+
+    private TutoringOfferPageResponse toPage(Page<TutoringOffer> results) {
+        boolean empty = results.getTotalElements() == 0;
+        return new TutoringOfferPageResponse(results.map(this::response).getContent(),
+                results.getNumber(), results.getSize(), results.getTotalElements(), results.getTotalPages(),
+                empty || results.isFirst(), results.getNumber() >= results.getTotalPages() - 1);
     }
 
     private TutoringOfferResponse response(TutoringOffer offer) {

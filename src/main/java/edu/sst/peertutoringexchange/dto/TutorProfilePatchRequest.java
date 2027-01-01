@@ -5,22 +5,36 @@ import com.fasterxml.jackson.annotation.Nulls;
 import jakarta.validation.constraints.*;
 import java.util.List;
 
-// A missing field means no change. Explicit JSON null is rejected.
 public class TutorProfilePatchRequest {
-    @JsonSetter(nulls = Nulls.FAIL)
-    @Size(max = 120)
+    @Size(min = 2, max = 100)
     public String name;
 
-    @JsonSetter(nulls = Nulls.FAIL)
-    @Email @Size(max = 254)
+    @Email @Size(min = 1, max = 254)
     public String email;
 
-    @JsonSetter(nulls = Nulls.FAIL)
-    @Size(max = 2000)
+    @Size(min = 5, max = 1000)
     public String bio;
 
-    @JsonSetter(nulls = Nulls.FAIL, contentNulls = Nulls.FAIL)
-    @Size(max = 50)
-    public List<@NotBlank @Size(max = 80) String> tags;
+    @Size(max = 10)
+    public List<@NotBlank @Size(min = 1, max = 40) String> tags;
 
+    @JsonSetter(nulls = Nulls.FAIL)
+    public void setName(String value) {
+        name = value.strip();
+    }
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    public void setEmail(String value) {
+        email = value.strip();
+    }
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    public void setBio(String value) {
+        bio = value.strip();
+    }
+
+    @JsonSetter(nulls = Nulls.FAIL, contentNulls = Nulls.FAIL)
+    public void setTags(List<String> value) {
+        tags = value.stream().map(String::strip).toList();
+    }
 }

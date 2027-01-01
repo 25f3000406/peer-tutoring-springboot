@@ -4,8 +4,17 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 public record TutorProfileReplaceRequest(
-        @NotBlank @Size(max = 120) String name,
-        @NotBlank @Email @Size(max = 254) String email,
-        @NotBlank @Size(max = 2000) String bio,
-        @NotNull @Size(max = 50) List<@NotBlank @Size(max = 80) String> tags
-) {}
+        @NotBlank @Size(min = 2, max = 100) String name,
+        @NotBlank @Email @Size(min = 1, max = 254) String email,
+        @NotBlank @Size(min = 5, max = 1000) String bio,
+        @NotNull @Size(max = 10) List<@NotBlank @Size(min = 1, max = 40) String> tags
+) {
+    public TutorProfileReplaceRequest {
+        if (name != null) name = name.strip();
+        if (email != null) email = email.strip();
+        if (bio != null) bio = bio.strip();
+        if (tags != null) {
+            tags = tags.stream().map(tag -> tag == null ? null : tag.strip()).toList();
+        }
+    }
+}

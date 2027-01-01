@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Peer Tutoring Exchange Lab 02",
+    "name": "Peer Tutoring Exchange Lab 03",
     "description": "Run in order with a clean local database. IDs are captured automatically.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -63,10 +63,11 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows[0].id).to.eql(owner);",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 1, totalPages: 1, first: true, last: true});",
               "});"
             ]
           }
@@ -88,7 +89,7 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(body.email).to.eql('asha@example.test');",
@@ -113,10 +114,11 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows[0].tags).to.include('java');",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 1, totalPages: 1, first: true, last: true});",
               "});"
             ]
           }
@@ -136,13 +138,13 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Empty array', function () { pm.expect(pm.response.json()).to.eql([]); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows).to.eql([]);",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true});",
               "});"
             ]
           }
@@ -171,7 +173,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 409', function () { pm.response.to.have.status(409); });"
+              "pm.test('Expected HTTP 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -221,10 +224,11 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows[0].id).to.eql(offer);",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 1, totalPages: 1, first: true, last: true});",
               "});"
             ]
           }
@@ -246,7 +250,7 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(body.ownerId).to.eql(owner);",
@@ -271,10 +275,11 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows[0].tags).to.include('collections');",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 1, totalPages: 1, first: true, last: true});",
               "});"
             ]
           }
@@ -294,13 +299,13 @@
             "type": "text/javascript",
             "exec": [
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Empty array', function () { pm.expect(pm.response.json()).to.eql([]); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows).to.eql([]);",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true});",
               "});"
             ]
           }
@@ -322,10 +327,11 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(rows[0]).to.include({id: offer, ownerId: owner});",
+              "    pm.expect(body).to.include({page: 0, size: 10, totalElements: 1, totalPages: 1, first: true, last: true});",
               "});"
             ]
           }
@@ -358,7 +364,7 @@
               "pm.test('Name preserved', function () { pm.expect(pm.response.json().name).to.eql('Asha Rao'); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(body).to.include({id: owner, name: 'Asha Rao', bio: 'Teaches core Java'});",
@@ -393,7 +399,7 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(body).to.include({id: owner, bio: 'Teaches programming'});",
@@ -429,7 +435,7 @@
               "pm.test('Description preserved', function () { pm.expect(pm.response.json().description).to.eql('Beginner exercises on lists and maps'); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(body).to.include({id: offer, ownerId: owner, description: 'Beginner exercises on lists and maps'});",
@@ -464,7 +470,7 @@
               "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
               "pm.test('Check returned data', function () {",
               "    const body = pm.response.json();",
-              "    const rows = body.content ?? body;",
+              "    const rows = body.content;",
               "    const owner = Number(pm.collectionVariables.get('ownerId'));",
               "    const offer = Number(pm.collectionVariables.get('offerId'));",
               "    pm.expect(body).to.include({id: offer, ownerId: owner, description: 'Intermediate exercises'});",
@@ -496,7 +502,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -524,7 +531,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -552,7 +560,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });"
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -570,7 +579,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -598,7 +608,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -616,7 +627,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
             ]
           }
         }
@@ -634,7 +646,334 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });"
+              "pm.test('Expected HTTP 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Error contract', function () { const error = pm.response.json(); pm.expect(error.status).to.eql(pm.response.code); pm.expect(error).to.have.keys('status', 'message', 'path', 'errors'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Out of range",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=5&size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.include({page: 5, size: 1, totalElements: 1, totalPages: 1, first: false, last: true}); pm.expect(body.content).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?size=101"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('size');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=-1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('page');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing tag",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/search"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('tag');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles/0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('id');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong parameter type",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page=abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('page');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Malformed JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/profiles",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.eql({});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Short title",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{offerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\" x \"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('title');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty patch",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/profiles/{{ownerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.name).to.eql('Asha Rao');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clear tags",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/listings/{{offerId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"tags\":[]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.tags).to.eql([]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blank size",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings?size="
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('size');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blank page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/profiles?page="
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.errors).to.have.property('page');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Maximum page with owner filter",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/listings/by-owner/{{ownerId}}?page=2147483647&size=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Check response', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.include({page: 2147483647, size: 10, totalElements: 1, totalPages: 1, first: false, last: true}); pm.expect(body.content).to.eql([]);",
+              "});"
             ]
           }
         }

@@ -42,8 +42,8 @@ class PersistenceTest {
             var offers = context.getBean(TutoringOfferService.class);
             assertEquals("Asha Rao", tutors.findById(tutorId).name());
             assertEquals(tutorId, offers.findById(offerId).ownerId());
-            assertEquals(offerId, offers.findByOwnerId(tutorId).get(0).id());
-            assertEquals(offerId, offers.searchByTag("COLLECTIONS").get(0).id());
+            assertEquals(offerId, offers.findByOwnerId(tutorId, 0, 10).content().get(0).id());
+            assertEquals(offerId, offers.searchByTag("COLLECTIONS", 0, 10).content().get(0).id());
         }
     }
 }
